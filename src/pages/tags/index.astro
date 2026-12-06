@@ -3,37 +3,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const allPosts = await Astro.glob("../posts/*.md");
 const tags = [...new Set(allPosts.map((post) => post.frontmatter.tags).flat())];
-// const tags = ['astro', 'blogging', 'learning in public', 'successes', 'setbacks', 'community']
-const pageTitle = "Tag Index";
 ---
-
-<BaseLayout pageTitle={pageTitle}>
-    <div class="tags">
-        {
-            tags.map((tag) => (
-                <p class="tag">
-                    <a href={`/tags/${tag}`}>{tag}</a>
-                </p>
-            ))
-        }
-    </div>
+<BaseLayout pageTitle="Tags">
+  <h1 class="mb-6 mt-6 text-4xl font-bold">Tags</h1>
+  <div class="flex flex-wrap gap-3">
+    {tags.map((tag) => <a href={`/tags/${tag}`} class="badge badge-lg badge-outline hover:badge-primary">{tag}</a>)}
+  </div>
 </BaseLayout>
-<style>
-    a {
-        color: #00539f;
-    }
-
-    .tags {
-        display: flex;
-        flex-wrap: wrap;
-    }
-
-    .tag {
-        margin: 0.25em;
-        border: dotted 1px #a1a1a1;
-        border-radius: 0.5em;
-        padding: 0.5em 1em;
-        font-size: 1.15em;
-        background-color: #f1e28dc5;
-    }
-</style>

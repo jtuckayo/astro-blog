@@ -1,25 +1,105 @@
 ---
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
 import '../styles/global.css';
+import { SITE, NAV } from '../data/site';
 
-const { pageTitle } = Astro.props;
+const { pageTitle, description = `${SITE.name} — ${SITE.title}. ${SITE.tagline}.` } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/') || (href === '/blog' && (path.startsWith('/posts') || path.startsWith('/tags'))));
+const title = pageTitle === SITE.name ? pageTitle : `${pageTitle} | ${SITE.name}`;
+const themes = ['lofi', 'light', 'dark', 'cupcake', 'emerald', 'corporate', 'forest', 'business', 'dracula'];
 ---
-<html lang="en">
+<html lang="en" data-theme="lofi">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <title>{title}</title>
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
   </head>
-  <body>
-    <Header />
-    <h1>{pageTitle}</h1>
-    <slot />
-    <Footer />
+  <body class="bg-base-100 text-base-content">
+    <div class="drawer lg:drawer-open">
+      <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+
+      <div class="drawer-content">
+        <div class="sticky top-0 z-30 flex h-16 w-full justify-center bg-base-100/90 backdrop-blur lg:bg-transparent lg:backdrop-blur-none">
+          <div class="navbar">
+            <div class="navbar-start">
+              <label for="my-drawer" class="btn btn-square btn-ghost lg:hidden" aria-label="Open menu">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-5 w-5 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+              </label>
+            </div>
+            <div class="navbar-center">
+              <a class="btn btn-ghost text-xl normal-case lg:hidden" href="/">{SITE.name}</a>
+            </div>
+            <div class="navbar-end">
+              <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="btn btn-ghost gap-1 normal-case">
+                  <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-5 w-5 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                  <span class="hidden md:inline">Theme</span>
+                </div>
+                <ul tabindex="0" class="dropdown-content menu z-40 mt-2 w-48 rounded-box bg-base-200 p-2 shadow-2xl">
+                  {themes.map((t) => (
+                    <li><button type="button" data-set-theme={t} class="capitalize">{t}</button></li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <main class="mx-auto w-full max-w-4xl px-6 pb-16 pt-4">
+          <slot />
+        </main>
+
+        <footer class="footer footer-center border-t border-base-300 p-6 text-sm text-base-content/70">
+          <p>© {new Date().getFullYear()} {SITE.name} · Built with Astro and hosted on Cloudflare</p>
+        </footer>
+      </div>
+
+      <div class="drawer-side z-40">
+        <label for="my-drawer" aria-label="Close menu" class="drawer-overlay"></label>
+        <aside class="flex min-h-full w-72 flex-col border-r border-base-300 bg-base-200 p-6">
+          <a href="/" class="mb-8 flex flex-col items-center gap-3 text-center">
+            <div class="avatar placeholder">
+              <div class="w-24 rounded-full bg-neutral text-neutral-content">
+                <span class="text-3xl">JT</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xl font-bold">{SITE.name}</p>
+              <p class="text-sm text-base-content/70">{SITE.title}</p>
+            </div>
+          </a>
+          <ul class="menu gap-1 p-0 text-base">
+            {NAV.map((item) => (
+              <li><a href={item.href} class={isActive(item.href) ? 'active' : ''}>{item.label}</a></li>
+            ))}
+            <li><a href="/rss.xml">RSS</a></li>
+          </ul>
+          <div class="mt-auto pt-8">
+            <a href={SITE.github} class="btn btn-outline btn-sm w-full" rel="noopener">GitHub</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+
     <script>
-      import "../scripts/menu.js";
+      document.querySelectorAll<HTMLElement>('[data-set-theme]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const theme = el.dataset.setTheme!;
+          document.documentElement.setAttribute('data-theme', theme);
+          try { localStorage.setItem('theme', theme); } catch (e) {}
+          (document.activeElement as HTMLElement | null)?.blur();
+        });
+      });
     </script>
   </body>
 </html>

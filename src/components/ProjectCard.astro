@@ -1,0 +1,20 @@
+---
+import type { Project } from '../data/site';
+const { project } = Astro.props as { project: Project };
+---
+<div class="card border border-base-300 bg-base-100 shadow-sm">
+  <div class="card-body">
+    <h3 class="card-title">{project.title}</h3>
+    <p class="text-base-content/80">{project.description}</p>
+    <div class="mt-2 flex flex-wrap gap-2">
+      {project.tags.map((t) => <span class="badge badge-outline">{t}</span>)}
+    </div>
+    <div class="card-actions mt-3 items-center justify-between">
+      <div class="flex gap-2">
+        {project.repo && <a class="btn btn-sm btn-primary" href={project.repo} rel="noopener">GitHub</a>}
+        {project.live && <a class="btn btn-sm btn-outline" href={project.live} rel="noopener">Live site</a>}
+      </div>
+      {project.note && <span class="text-xs text-base-content/60">{project.note}</span>}
+    </div>
+  </div>
+</div>

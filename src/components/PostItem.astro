@@ -1,0 +1,14 @@
+---
+const { url, title, date, description, tags = [] } = Astro.props;
+const d = date ? new Date(date).toISOString().slice(0, 10) : '';
+---
+<article class="border-b border-base-300 py-5">
+  <a href={url} class="text-xl font-semibold hover:underline">{title}</a>
+  {d && <p class="text-sm text-base-content/60">{d}</p>}
+  {description && <p class="mt-1 text-base-content/80">{description}</p>}
+  {tags.length > 0 && (
+    <div class="mt-2 flex flex-wrap gap-2">
+      {[...new Set(tags)].map((t: string) => <a href={`/tags/${t}`} class="badge badge-outline hover:badge-primary">{t}</a>)}
+    </div>
+  )}
+</article>

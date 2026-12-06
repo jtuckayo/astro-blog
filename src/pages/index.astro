@@ -1,10 +1,46 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Greeting from '../components/Greeting';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostItem from '../components/PostItem.astro';
+import { SITE, PROJECTS } from '../data/site';
 
-const pageTitle = "Home Page";
+const posts = (await Astro.glob('../pages/posts/*.md'))
+  .sort((a, b) => new Date(b.frontmatter.pubDate).getTime() - new Date(a.frontmatter.pubDate).getTime())
+  .slice(0, 3);
 ---
-<BaseLayout pageTitle = { pageTitle }>
-  <h2>Learning Astro!</h2>
-  <Greeting client:load messages={["Hej", "Hallo", "Hola", "Habari"]} />
+<BaseLayout pageTitle={SITE.name}>
+  <section class="py-10">
+    <p class="text-sm uppercase tracking-widest text-base-content/60">Hello, I'm</p>
+    <h1 class="mt-1 text-4xl font-bold md:text-5xl">{SITE.name}</h1>
+    <p class="mt-2 text-xl text-base-content/80">{SITE.title}</p>
+    <p class="mt-4 max-w-2xl text-lg">
+      I lead data and AI strategy at Nasfund in {SITE.location}: data architecture, governance and
+      AI enablement for a regulated financial services organisation. Here you'll find my projects, my
+      writing about learning in public, and my CV.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="/cv" class="btn btn-primary">View my CV</a>
+      <a href="/projects" class="btn btn-outline">See projects</a>
+    </div>
+  </section>
+
+  <section class="py-8">
+    <div class="mb-4 flex items-end justify-between">
+      <h2 class="text-2xl font-bold">Featured projects</h2>
+      <a href="/projects" class="link">All projects →</a>
+    </div>
+    <div class="grid gap-4 md:grid-cols-2">
+      {PROJECTS.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+
+  <section class="py-8">
+    <div class="mb-2 flex items-end justify-between">
+      <h2 class="text-2xl font-bold">Latest posts</h2>
+      <a href="/blog" class="link">All posts →</a>
+    </div>
+    {posts.map((p) => (
+      <PostItem url={p.url} title={p.frontmatter.title} date={p.frontmatter.pubDate} description={p.frontmatter.description} />
+    ))}
+  </section>
 </BaseLayout>
